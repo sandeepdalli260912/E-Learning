@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LuxeCart | Modern Shopping Experience</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        /* Enhanced Readability Base */
+        html {
+            font-size: 18px; /* Base size increase */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+            line-height: 1.7; /* Improved line height for breathing room */
+        }
+
+        /* Sophisticated Button & Interaction Effects */
+        .btn-hover-effect {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-hover-effect:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px -10px rgba(79, 70, 229, 0.35);
+            filter: brightness(110%);
+        }
+
+        .btn-hover-effect:active {
+            transform: translateY(-1px) scale(0.97);
+        }
+
+        .secondary-btn:hover {
+            background-color: #f8fafc;
+            border-color: #4f46e5;
+            color: #4f46e5;
+        }
+
+        /* Product Card Refinements */
+        .product-card {
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .product-card:hover {
+            transform: translateY(-15px);
+            box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.1);
+        }
+
+        .product-card:hover .product-image {
+            transform: scale(1.1);
+        }
+
+        /* Nav Link Animations */
+        .nav-link-hover {
+            position: relative;
+            transition: color 0.3s ease;
+        }
+        .nav-link-hover::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -4px;
+            left: 0;
+            background-color: #4f46e5;
+            transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .nav-link-hover:hover::after {
+            width: 100%;
+        }
+
+        /* Global UI Elements */
+        .cart-drawer, .search-overlay {
+            transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .cart-drawer { transform: translateX(100%); }
+        .cart-drawer.open { transform: translateX(0); }
+        .search-overlay { transform: translateY(-100%); }
+        .search-overlay.open { transform: translateY(0); }
+
+        .custom-scrollbar::-webkit-scrollbar { width: 8px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f8fafc; }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #e2e8f0;
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #cbd5e1; }
+    </style>
+</head>
+<body class="bg-gray-50 text-slate-800">
+
+    <!-- Search Overlay -->
+    <div id="search-overlay" class="search-overlay fixed top-0 left-0 w-full bg-white/95 backdrop-blur-3xl z-[60] border-b border-gray-100 p-8 shadow-2xl">
+        <div class="max-w-7xl mx-auto flex items-center gap-6">
+            <i class="fas fa-search text-3xl text-indigo-600"></i>
+            <input type="text" id="search-input" placeholder="Search for products, categories..." class="w-full bg-transparent border-none text-3xl font-bold focus:ring-0 text-slate-900 placeholder-slate-300" oninput="handleSearch()">
+            <button onclick="toggleSearch()" class="w-16 h-16 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-900 hover:bg-gray-100 transition-all text-2xl">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="bg-white/90 backdrop-blur-xl sticky top-0 z-40 border-b border-gray-100 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-24">
+                <div class="flex items-center gap-4 cursor-pointer group" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+                    <div class="bg-indigo-600 p-3 rounded-2xl shadow-xl shadow-indigo-100 transition-transform group-hover:rotate-6">
+                        <i class="fas fa-shopping-bag text-white text-2xl"></i>
+                    </div>
+                    <span class="text-3xl font-black tracking-tighter text-indigo-600">LuxeCart</span>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-12 font-bold text-gray-500">
+                    <a href="#" class="nav-link-hover hover:text-indigo-600">Home</a>
+                    <a href="#shop" class="nav-link-hover hover:text-indigo-600">Shop</a>
+                    <a href="#" class="nav-link-hover hover:text-indigo-600">Categories</a>
+                    <a href="#contact" class="nav-link-hover hover:text-indigo-600">Contact</a>
+                </div>
+
+                <div class="flex items-center space-x-8">
+                    <button onclick="toggleSearch()" class="text-gray-400 hover:text-indigo-600 transition-all hover:scale-110">
+                        <i class="fas fa-search text-2xl"></i>
+                    </button>
+                    <button onclick="toggleCart()" class="text-gray-400 hover:text-indigo-600 transition-all hover:scale-110 relative p-2">
+                        <i class="fas fa-shopping-cart text-2xl"></i>
+                        <span id="cart-count" class="absolute -top-1 -right-1 bg-indigo-600 text-white text-[0.65rem] font-black px-2 py-0.5 rounded-full ring-4 ring-white">0</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="relative bg-white overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-28 lg:py-44 flex flex-col lg:flex-row items-center gap-20">
+            <div class="lg:w-1/2 text-center lg:text-left z-10">
+                <span class="inline-block py-2.5 px-6 rounded-full bg-indigo-50 text-indigo-700 text-sm font-extrabold tracking-widest uppercase mb-10">New Season 2024</span>
+                <h1 class="text-6xl lg:text-[88px] font-black text-slate-900 leading-[1.1] mb-10 tracking-tight">
+                    Elevate Your <br><span class="text-indigo-600 underline decoration-indigo-100 decoration-8 underline-offset-8">Style</span> Everyday.
+                </h1>
+                <p class="text-[1.25rem] text-slate-500 mb-14 max-w-xl mx-auto lg:mx-0 leading-relaxed font-medium">
+                    Curated premium essentials designed for the modern lifestyle. Experience high-end quality delivered straight to your doorstep.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-6 justify-center lg:justify-start">
+                    <a href="#shop" class="btn-hover-effect bg-indigo-600 text-white px-14 py-6 rounded-3xl font-black text-xl shadow-2xl shadow-indigo-100 flex items-center justify-center gap-3">
+                        Shop Collection <i class="fas fa-chevron-right text-sm"></i>
+                    </a>
+                    <a href="#" class="btn-hover-effect secondary-btn border-2 border-slate-200 px-14 py-6 rounded-3xl font-black text-xl flex items-center justify-center transition-all">
+                        View Lookbook
+                    </a>
+                </div>
+            </div>
+            <div class="lg:w-1/2 relative group">
+                <div class="absolute -top-16 -right-16 w-96 h-96 bg-indigo-100 rounded-full blur-[120px] opacity-60 group-hover:opacity-100 transition-opacity"></div>
+                <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&q=80&w=800" alt="Fashion" class="rounded-[60px] shadow-3xl relative z-10 border-[16px] border-white transition-transform duration-1000 group-hover:scale-[1.03]">
+            </div>
+        </div>
+    </header>
+
+    <!-- Categories -->
+    <section class="py-32 bg-gray-50 border-y border-gray-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center mb-20">
+            <h2 class="text-4xl font-black text-slate-900 mb-4">Explore Departments</h2>
+            <div class="w-20 h-1.5 bg-indigo-600 mx-auto rounded-full"></div>
+        </div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
+                <div class="relative group overflow-hidden rounded-[48px] h-[450px] cursor-pointer shadow-xl transition-all hover:shadow-2xl">
+                    <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&q=80&w=600" class="w-full h-full object-cover transition duration-1000 group-hover:scale-110" alt="Tech">
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-transparent flex items-end p-12">
+                        <div class="text-white">
+                            <h3 class="text-3xl font-black mb-4">Tech Essentials</h3>
+                            <button class="btn-hover-effect bg-white/20 backdrop-blur-md px-8 py-3 rounded-2xl font-bold text-sm hover:bg-white hover:text-slate-900 transition-all uppercase tracking-widest">Browse Gear</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="relative group overflow-hidden rounded-[48px] h-[450px] cursor-pointer shadow-xl transition-all hover:shadow-2xl">
+                    <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&q=80&w=600" class="w-full h-full object-cover transition duration-1000 group-hover:scale-110" alt="Footwear">
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-transparent flex items-end p-12">
+                        <div class="text-white">
+                            <h3 class="text-3xl font-black mb-4">Active Footwear</h3>
+                            <button class="btn-hover-effect bg-white/20 backdrop-blur-md px-8 py-3 rounded-2xl font-bold text-sm hover:bg-white hover:text-slate-900 transition-all uppercase tracking-widest">Shop Footwear</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="relative group overflow-hidden rounded-[48px] h-[450px] cursor-pointer shadow-xl transition-all hover:shadow-2xl">
+                    <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&q=80&w=600" class="w-full h-full object-cover transition duration-1000 group-hover:scale-110" alt="Audio">
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-transparent flex items-end p-12">
+                        <div class="text-white">
+                            <h3 class="text-3xl font-black mb-4">Premium Audio</h3>
+                            <button class="btn-hover-effect bg-white/20 backdrop-blur-md px-8 py-3 rounded-2xl font-bold text-sm hover:bg-white hover:text-slate-900 transition-all uppercase tracking-widest">Listen Now</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Product Grid -->
+    <main id="shop" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-32">
+        <div class="flex flex-col md:flex-row md:items-end justify-between mb-24 gap-10">
+            <div class="max-w-3xl">
+                <h2 class="text-5xl font-black text-slate-900 tracking-tight mb-8">Featured Products</h2>
+                <p class="text-[1.2rem] text-slate-500 font-medium leading-relaxed">Utility meets aesthetic excellence. Every piece is handpicked for its unique blend of function, form, and lasting quality.</p>
+            </div>
+            <div class="bg-white p-3.5 rounded-3xl shadow-sm border border-gray-100 flex items-center gap-4">
+                <span class="text-[0.7rem] font-black text-slate-400 uppercase tracking-[0.2em] pl-4">Sort By</span>
+                <select id="sort-select" class="font-black text-slate-800 bg-transparent pr-4 py-2 cursor-pointer focus:outline-none text-base" onchange="handleSort()">
+                    <option value="recommended">Recommended</option>
+                    <option value="high-low">Price: High - Low</option>
+                    <option value="low-high">Price: Low - High</option>
+                </select>
+            </div>
+        </div>
+
+        <div id="product-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-12 min-h-[500px]">
+            <!-- JS will populate -->
+        </div>
+    </main>
+
+    <!-- Contact Section -->
+    <section id="contact" class="bg-white py-32 border-t border-gray-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-24 items-start">
+                <div>
+                    <span class="inline-block py-2.5 px-6 rounded-full bg-indigo-50 text-indigo-700 text-sm font-black tracking-widest uppercase mb-8">Connect With Us</span>
+                    <h2 class="text-5xl lg:text-7xl font-black text-slate-900 mb-10 tracking-tight">Need help? <br><span class="text-indigo-600">Get in Touch.</span></h2>
+                    <p class="text-[1.15rem] text-slate-500 mb-16 font-medium leading-loose">Our specialist support team is available 24/7 to help you with your orders, sizing, shipping, or any other inquiries you might have.</p>
+                    
+                    <div class="space-y-10">
+                        <div class="flex items-start gap-8 group cursor-pointer">
+                            <div class="bg-indigo-600 text-white w-16 h-16 rounded-3xl flex items-center justify-center text-3xl shadow-xl shadow-indigo-100 transition-all group-hover:scale-110 group-hover:rotate-3">
+                                <i class="fas fa-envelope"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-2xl font-black text-slate-800 mb-1">Email Support</h4>
+                                <p class="text-slate-500 text-lg font-medium">concierge@luxecart.com</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-8 group cursor-pointer">
+                            <div class="bg-indigo-600 text-white w-16 h-16 rounded-3xl flex items-center justify-center text-3xl shadow-xl shadow-indigo-100 transition-all group-hover:scale-110 group-hover:rotate-3">
+                                <i class="fas fa-phone"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-2xl font-black text-slate-800 mb-1">Direct Line</h4>
+                                <p class="text-slate-500 text-lg font-medium">+1 (555) 123-LUXE</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-gray-50 rounded-[56px] p-12 lg:p-16 border border-gray-100 shadow-2xl shadow-gray-200/40">
+                    <form onsubmit="event.preventDefault(); showNotification('Message sent! We\'ll reply shortly.'); this.reset();" class="space-y-8">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div class="space-y-3">
+                                <label class="text-[0.7rem] font-black text-slate-400 uppercase tracking-widest ml-1">Full Name</label>
+                                <input type="text" required class="w-full bg-white border border-gray-200 rounded-2xl px-8 py-5 focus:ring-4 focus:ring-indigo-100 focus:border-indigo-500 outline-none transition-all font-medium text-lg" placeholder="John Doe">
+                            </div>
+                            <div class="space-y-3">
+                                <label class="text-[0.7rem] font-black text-slate-400 uppercase tracking-widest ml-1">Email</label>
+                                <input type="email" required class="w-full bg-white border border-gray-200 rounded-2xl px-8 py-5 focus:ring-4 focus:ring-indigo-100 focus:border-indigo-500 outline-none transition-all font-medium text-lg" placeholder="john@example.com">
+                            </div>
+                        </div>
+                        <div class="space-y-3">
+                            <label class="text-[0.7rem] font-black text-slate-400 uppercase tracking-widest ml-1">Message Subject</label>
+                            <select class="w-full bg-white border border-gray-200 rounded-2xl px-8 py-5 focus:ring-4 focus:ring-indigo-100 focus:border-indigo-500 outline-none transition-all font-bold text-lg">
+                                <option>General Inquiry</option>
+                                <option>Order Status</option>
+                                <option>Returns & Exchanges</option>
+                                <option>Partnership</option>
+                            </select>
+                        </div>
+                        <div class="space-y-3">
+                            <label class="text-[0.7rem] font-black text-slate-400 uppercase tracking-widest ml-1">Your Message</label>
+                            <textarea rows="4" required class="w-full bg-white border border-gray-200 rounded-2xl px-8 py-5 focus:ring-4 focus:ring-indigo-100 focus:border-indigo-500 outline-none transition-all font-medium text-lg" placeholder="Tell us how we can help..."></textarea>
+                        </div>
+                        <button type="submit" class="btn-hover-effect w-full bg-indigo-600 text-white py-6 rounded-3xl font-black text-xl shadow-2xl shadow-indigo-100 flex items-center justify-center gap-4">
+                            Send Message <i class="fas fa-paper-plane text-base"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-slate-950 text-white py-32">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-20 border-b border-slate-900 pb-24 mb-16">
+                <div>
+                    <div class="flex items-center gap-4 mb-10">
+                        <div class="bg-indigo-600 p-3 rounded-2xl shadow-lg shadow-indigo-600/30">
+                            <i class="fas fa-shopping-bag text-white text-2xl"></i>
+                        </div>
+                        <span class="text-3xl font-black tracking-tighter">LuxeCart</span>
+                    </div>
+                    <p class="text-slate-400 text-xl leading-loose">
+                        Redefining the standard for modern commerce through intentional design and premium quality.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="text-xs font-black uppercase tracking-[0.3em] mb-10 text-slate-500">Shop</h4>
+                    <ul class="space-y-6 text-[1.1rem] font-medium">
+                        <li><a href="#" class="text-slate-400 hover:text-white transition-all hover:translate-x-2 inline-block">New Arrivals</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-white transition-all hover:translate-x-2 inline-block">Best Sellers</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-white transition-all hover:translate-x-2 inline-block">Sale Event</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-xs font-black uppercase tracking-[0.3em] mb-10 text-slate-500">Support</h4>
+                    <ul class="space-y-6 text-[1.1rem] font-medium">
+                        <li><a href="#" class="text-slate-400 hover:text-white transition-all hover:translate-x-2 inline-block">Order Status</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-white transition-all hover:translate-x-2 inline-block">Return Policy</a></li>
+                        <li><a href="#" class="text-slate-400 hover:text-white transition-all hover:translate-x-2 inline-block">Global Delivery</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-xs font-black uppercase tracking-[0.3em] mb-10 text-slate-500">Join the List</h4>
+                    <div class="flex bg-slate-900/50 rounded-3xl p-2 group focus-within:ring-2 ring-indigo-500 transition-all">
+                        <input type="email" placeholder="Email address" class="bg-transparent border-none px-6 py-4 w-full text-lg text-white focus:ring-0">
+                        <button class="bg-indigo-600 text-white w-16 h-16 rounded-2xl hover:bg-indigo-500 active:scale-90 transition-all shadow-xl shadow-indigo-900/40">
+                            <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="flex flex-col md:flex-row justify-between items-center gap-10 text-slate-500 font-bold text-base">
+                <p>&copy; 2024 LuxeCart Inc. Designed for the discerning few.</p>
+                <div class="flex space-x-12">
+                    <i class="fab fa-facebook text-3xl hover:text-white cursor-pointer transition-all hover:scale-125"></i>
+                    <i class="fab fa-instagram text-3xl hover:text-white cursor-pointer transition-all hover:scale-125"></i>
+                    <i class="fab fa-twitter text-3xl hover:text-white cursor-pointer transition-all hover:scale-125"></i>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Overlay backdrop -->
+    <div id="overlay-backdrop" class="fixed inset-0 bg-slate-900/80 z-40 hidden backdrop-blur-xl transition-opacity duration-500" onclick="closeAllOverlays()"></div>
+
+    <!-- Cart Drawer -->
+    <div id="cart-drawer" class="cart-drawer fixed top-0 right-0 h-full w-full max-w-xl bg-white z-50 shadow-3xl flex flex-col">
+        <div class="p-12 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
+            <div>
+                <h2 class="text-4xl font-black text-slate-900">Your Cart</h2>
+                <p id="cart-item-count" class="text-indigo-600 font-black mt-2 uppercase tracking-[0.2em] text-[0.7rem]">0 ITEMS SELECTED</p>
+            </div>
+            <button onclick="toggleCart()" class="w-14 h-14 rounded-2xl flex items-center justify-center text-slate-400 hover:text-slate-900 hover:bg-gray-100 transition-all text-2xl">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        <div id="cart-items" class="flex-1 overflow-y-auto p-12 space-y-12 custom-scrollbar">
+            <!-- Products injected here -->
+        </div>
+
+        <div class="p-12 border-t border-gray-100 bg-white">
+            <div class="flex justify-between items-center mb-10">
+                <span class="text-slate-400 text-2xl font-bold">Total Payable</span>
+                <span id="cart-total" class="text-4xl font-black text-indigo-600">$0.00</span>
+            </div>
+            <button class="btn-hover-effect w-full bg-indigo-600 text-white py-7 rounded-[32px] font-black text-2xl shadow-2xl shadow-indigo-100 mb-6 flex items-center justify-center gap-4">
+                Secure Checkout <i class="fas fa-lock text-base opacity-40"></i>
+            </button>
+            <p class="text-center text-slate-400 font-bold text-sm">Free Express Shipping on this Order</p>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div id="notification" class="fixed bottom-12 left-1/2 -translate-x-1/2 bg-slate-900/95 backdrop-blur-md text-white px-10 py-5 rounded-[28px] shadow-3xl z-[70] opacity-0 pointer-events-none transition-all duration-500 flex items-center gap-4 font-black border border-slate-700">
+        <div class="bg-green-500 w-8 h-8 rounded-full flex items-center justify-center text-xs">
+            <i class="fas fa-check"></i>
+        </div>
+        <span>Success! Item Added.</span>
+    </div>
+
+    <script>
+        const products = [
+            { id: 1, name: "Premium Wireless Pro", price: 299.99, category: "Audio", image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&q=80&w=600" },
+            { id: 2, name: "Minimalist Watch 4", price: 159.00, category: "Accessories", image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&q=80&w=600" },
+            { id: 3, name: "Air Flow Runners", price: 120.50, category: "Footwear", image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&q=80&w=600" },
+            { id: 4, name: "Tablet Air 2024", price: 499.00, category: "Tech", image: "https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?auto=format&fit=crop&q=80&w=600" },
+            { id: 5, name: "Mirrorless 4K Cam", price: 899.00, category: "Photography", image: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&q=80&w=600" },
+            { id: 6, name: "Vintage Leather Bag", price: 210.00, category: "Fashion", image: "https://images.unsplash.com/photo-1547949003-9792a18a2601?auto=format&fit=crop&q=80&w=600" },
+            { id: 7, name: "Charging Pad Nano", price: 45.00, category: "Tech", image: "https://images.unsplash.com/photo-1615526675159-e248c3021d3f?auto=format&fit=crop&q=80&w=600" },
+            { id: 8, name: "Classic Aviators", price: 185.00, category: "Accessories", image: "https://images.unsplash.com/photo-1572635196237-14b3f281503f?auto=format&fit=crop&q=80&w=600" },
+            { id: 9, name: "Smart Thermostat Pro", price: 249.99, category: "Home", image: "https://images.unsplash.com/photo-1594322436404-5a0526db4d13?auto=format&fit=crop&q=80&w=600" },
+            { id: 10, name: "Performance Yoga Mat", price: 85.00, category: "Wellness", image: "https://images.unsplash.com/photo-1592432678016-e910b452f9a2?auto=format&fit=crop&q=80&w=600" },
+            { id: 11, name: "Ultra HD Projector", price: 1299.00, category: "Tech", image: "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&q=80&w=600" },
+            { id: 12, name: "Mechanical Keyboard G1", price: 175.00, category: "Tech", image: "https://images.unsplash.com/photo-1511467687858-23d96c32e4ae?auto=format&fit=crop&q=80&w=600" },
+        ];
+
+        let cart = [];
+        let filteredProducts = [...products];
+
+        function renderProducts(dataToRender = filteredProducts) {
+            const container = document.getElementById('product-container');
+            if (dataToRender.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full py-20 text-center">
+                        <i class="fas fa-search text-6xl text-slate-200 mb-6"></i>
+                        <p class="text-2xl font-bold text-slate-400">No products found for your search.</p>
+                        <button onclick="clearSearch()" class="mt-6 text-indigo-600 font-black hover:underline uppercase tracking-widest text-sm">View all products</button>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = dataToRender.map(p => `
+                <div class="product-card group bg-white rounded-[56px] p-8 shadow-sm border border-gray-100 flex flex-col">
+                    <div class="relative overflow-hidden rounded-[44px] bg-slate-50 aspect-square mb-8">
+                        <img src="${p.image}" alt="${p.name}" class="product-image w-full h-full object-cover transition-transform duration-1000">
+                        <div class="absolute top-6 left-6">
+                            <span class="bg-white/95 backdrop-blur-sm text-[0.6rem] font-black px-5 py-2 rounded-full text-indigo-600 shadow-sm uppercase tracking-widest">
+                                ${p.category}
+                            </span>
+                        </div>
+                        <button onclick="addToCart(${p.id})" class="btn-hover-effect absolute bottom-6 right-6 bg-indigo-600 w-16 h-16 rounded-[28px] flex items-center justify-center text-white shadow-2xl translate-y-24 group-hover:translate-y-0 opacity-0 group-hover:opacity-100 transition-all duration-500 hover:scale-110 active:scale-90">
+                            <i class="fas fa-plus text-2xl"></i>
+                        </button>
+                    </div>
+                    <h3 class="font-black text-[1.4rem] text-slate-800 mb-3 group-hover:text-indigo-600 transition-colors leading-tight">${p.name}</h3>
+                    <div class="flex justify-between items-center mt-auto pt-6">
+                        <p class="text-[1.8rem] font-black text-indigo-600 tracking-tighter">$${p.price.toFixed(2)}</p>
+                        <div class="flex text-amber-400 text-sm gap-0.5">
+                            <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star text-slate-200"></i>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleSearch() {
+            const overlay = document.getElementById('search-overlay');
+            const backdrop = document.getElementById('overlay-backdrop');
+            overlay.classList.toggle('open');
+            
+            if (overlay.classList.contains('open')) {
+                backdrop.classList.remove('hidden');
+                document.getElementById('search-input').focus();
+                document.body.classList.add('overflow-hidden');
+            } else {
+                backdrop.classList.add('hidden');
+                document.body.classList.remove('overflow-hidden');
+            }
+        }
+
+        function handleSearch() {
+            const query = document.getElementById('search-input').value.toLowerCase();
+            filteredProducts = products.filter(p => 
+                p.name.toLowerCase().includes(query) || 
+                p.category.toLowerCase().includes(query)
+            );
+            renderProducts();
+            
+            if(query.length > 0 && window.scrollY < 400) {
+                document.getElementById('shop').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        function clearSearch() {
+            document.getElementById('search-input').value = '';
+            filteredProducts = [...products];
+            renderProducts();
+            toggleSearch();
+        }
+
+        function handleSort() {
+            const sortVal = document.getElementById('sort-select').value;
+            if (sortVal === 'high-low') {
+                filteredProducts.sort((a, b) => b.price - a.price);
+            } else if (sortVal === 'low-high') {
+                filteredProducts.sort((a, b) => a.price - b.price);
+            } else {
+                filteredProducts = [...products];
+            }
+            renderProducts();
+        }
+
+        function toggleCart() {
+            document.getElementById('cart-drawer').classList.toggle('open');
+            document.getElementById('overlay-backdrop').classList.toggle('hidden');
+            document.body.classList.toggle('overflow-hidden');
+        }
+
+        function closeAllOverlays() {
+            document.getElementById('cart-drawer').classList.remove('open');
+            document.getElementById('search-overlay').classList.remove('open');
+            document.getElementById('overlay-backdrop').classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        function addToCart(id) {
+            const p = products.find(x => x.id === id);
+            const item = cart.find(x => x.id === id);
+            if (item) item.quantity++;
+            else cart.push({ ...p, quantity: 1 });
+            updateUI();
+            showNotification(`${p.name} added to cart!`);
+        }
+
+        function updateQuantity(id, d) {
+            const item = cart.find(x => x.id === id);
+            if (item) {
+                item.quantity += d;
+                if (item.quantity <= 0) cart = cart.filter(x => x.id !== id);
+                updateUI();
+            }
+        }
+
+        function updateUI() {
+            const itemsContainer = document.getElementById('cart-items');
+            if (cart.length === 0) {
+                itemsContainer.innerHTML = `
+                    <div class="text-center py-40 opacity-20">
+                        <i class="fas fa-shopping-basket text-8xl mb-8"></i>
+                        <p class="text-2xl font-black">Your cart is empty</p>
+                    </div>
+                `;
+            } else {
+                itemsContainer.innerHTML = cart.map(item => `
+                    <div class="flex gap-8 items-center group animate-fadeIn">
+                        <img src="${item.image}" alt="${item.name}" class="w-32 h-32 object-cover rounded-[36px] border border-gray-100 shadow-sm transition-transform group-hover:scale-105">
+                        <div class="flex-1">
+                            <h4 class="font-black text-xl text-slate-800 mb-2">${item.name}</h4>
+                            <p class="text-indigo-600 font-black text-2xl mb-4">$${item.price.toFixed(2)}</p>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center bg-gray-100 rounded-2xl p-1.5 border border-gray-200">
+                                    <button onclick="updateQuantity(${item.id}, -1)" class="w-10 h-10 flex items-center justify-center hover:bg-white rounded-xl transition-all active:scale-75"><i class="fas fa-minus text-xs"></i></button>
+                                    <span class="px-6 text-xl font-black text-slate-700">${item.quantity}</span>
+                                    <button onclick="updateQuantity(${item.id}, 1)" class="w-10 h-10 flex items-center justify-center hover:bg-white rounded-xl transition-all active:scale-75"><i class="fas fa-plus text-xs"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            const total = cart.reduce((s, i) => s + (i.price * i.quantity), 0);
+            const count = cart.reduce((s, i) => s + i.quantity, 0);
+            document.getElementById('cart-total').innerText = `$${total.toLocaleString(undefined, { minimumFractionDigits: 2 })}`;
+            document.getElementById('cart-count').innerText = count;
+            document.getElementById('cart-item-count').innerText = `${count} ITEMS SELECTED`;
+        }
+
+        function showNotification(msg) {
+            const n = document.getElementById('notification');
+            n.querySelector('span').innerText = msg;
+            n.classList.remove('opacity-0', 'pointer-events-none');
+            n.classList.add('opacity-100', '-translate-y-6');
+            setTimeout(() => {
+                n.classList.add('opacity-0', 'pointer-events-none');
+                n.classList.remove('opacity-100', '-translate-y-6');
+            }, 3000);
+        }
+
+        window.onload = () => { renderProducts(); updateUI(); };
+    </script>
+</body>
+</html>
